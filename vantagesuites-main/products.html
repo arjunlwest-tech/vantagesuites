@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products | Vantage Suites</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --gold-bright: #F4E4A6;
+            --black: #030303;
+            --black-light: #0A0A0A;
+            --black-lighter: #111111;
+            --white: #FFFFFF;
+            --gray-400: #A3A3A3;
+            --gray-600: #525252;
+            --gray-800: #262626;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        ::selection { background: var(--gold); color: var(--black); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--black); }
+        ::-webkit-scrollbar-thumb { background: var(--gold); }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--black);
+            color: var(--white);
+            overflow-x: hidden;
+        }
+
+        /* Background Effects */
+        .noise-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        .grid-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 2;
+            background-image: 
+                linear-gradient(rgba(212, 175, 55, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(212, 175, 55, 0.02) 1px, transparent 1px);
+            background-size: 80px 80px;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            padding: 25px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: linear-gradient(to bottom, var(--black), transparent);
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            text-decoration: none;
+        }
+
+        .nav-logo .v-mark {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--gold);
+            border: 2px solid var(--gold);
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s ease;
+        }
+
+        .nav-logo:hover .v-mark {
+            transform: rotate(90deg);
+            box-shadow: 0 0 40px rgba(212, 175, 55, 0.5);
+        }
+
+        .nav-logo .brand {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            letter-spacing: 4px;
+            margin-left: 20px;
+            color: var(--white);
+        }
+
+        .nav-logo .brand span { color: var(--gold); }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+        }
+
+        .nav-links a {
+            color: var(--gray-400);
+            text-decoration: none;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 8px 0;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gold);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--gold);
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        /* Hero */
+        .hero {
+            min-height: 60vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 150px 10% 80px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .hero-label {
+            font-size: 0.75rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 25px;
+            padding-left: 20px;
+            border-left: 3px solid var(--gold);
+        }
+
+        .hero h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 30px;
+        }
+
+        .hero h1 .gold {
+            color: var(--gold);
+        }
+
+        .hero p {
+            color: var(--gray-400);
+            font-size: 1.2rem;
+            max-width: 700px;
+            line-height: 1.8;
+        }
+
+        /* Products Grid */
+        .products-section {
+            padding: 50px 10% 150px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .product-card {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+            margin-bottom: 150px;
+            padding: 60px;
+            background: var(--black-light);
+            border: 1px solid var(--gray-800);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s ease;
+        }
+
+        .product-card:nth-child(even) {
+            direction: rtl;
+        }
+
+        .product-card:nth-child(even) > * {
+            direction: ltr;
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--gold);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.6s ease;
+        }
+
+        .product-card:hover {
+            border-color: var(--gold);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+        }
+
+        .product-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .product-visual {
+            position: relative;
+            height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--black-lighter);
+            border: 1px solid var(--gray-800);
+        }
+
+        .product-icon-large {
+            font-size: 8rem;
+            animation: floatIcon 6s ease-in-out infinite;
+            filter: drop-shadow(0 0 30px rgba(212, 175, 55, 0.3));
+        }
+
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .product-content h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--white);
+        }
+
+        .product-content .tagline {
+            font-size: 1rem;
+            color: var(--gold);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+        }
+
+        .product-content p {
+            color: var(--gray-400);
+            font-size: 1.1rem;
+            line-height: 1.9;
+            margin-bottom: 30px;
+        }
+
+        .features-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--gray-400);
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .feature-item:hover {
+            color: var(--gold);
+            transform: translateX(10px);
+        }
+
+        .feature-item::before {
+            content: '✓';
+            color: var(--gold);
+            font-weight: 700;
+        }
+
+        .btn-launch {
+            display: inline-block;
+            padding: 18px 45px;
+            background: var(--gold);
+            color: var(--black);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.4s ease;
+            clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px));
+        }
+
+        .btn-launch:hover {
+            background: var(--gold-bright);
+            transform: translateX(5px);
+            box-shadow: -15px 15px 40px rgba(212, 175, 55, 0.3);
+        }
+
+        /* Comparison Table */
+        .comparison-section {
+            padding: 100px 10%;
+            background: var(--black-light);
+            position: relative;
+            z-index: 10;
+        }
+
+        .comparison-section h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .comparison-section h2 .gold {
+            color: var(--gold);
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 25px 30px;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-800);
+        }
+
+        .comparison-table th {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--gold);
+            background: var(--black-lighter);
+        }
+
+        .comparison-table td {
+            color: var(--gray-400);
+        }
+
+        .comparison-table tr:hover td {
+            background: rgba(212, 175, 55, 0.03);
+            color: var(--white);
+        }
+
+        .check {
+            color: var(--gold);
+            font-weight: 700;
+        }
+
+        /* Testimonials */
+        .testimonials-section {
+            padding: 100px 10%;
+            position: relative;
+            z-index: 10;
+        }
+
+        .testimonials-section h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .testimonials-section h2 .gold {
+            color: var(--gold);
+        }
+
+        .testimonial-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .testimonial-card {
+            background: var(--black-light);
+            border: 1px solid var(--gray-800);
+            padding: 40px;
+            position: relative;
+            transition: all 0.4s ease;
+        }
+
+        .testimonial-card::before {
+            content: '"';
+            position: absolute;
+            top: 20px;
+            left: 30px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 6rem;
+            color: var(--gold);
+            opacity: 0.2;
+            line-height: 1;
+        }
+
+        .testimonial-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-10px);
+        }
+
+        .testimonial-text {
+            color: var(--gray-400);
+            font-size: 1rem;
+            line-height: 1.8;
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .author-avatar {
+            width: 50px;
+            height: 50px;
+            background: var(--black-lighter);
+            border: 2px solid var(--gray-800);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .author-info h4 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: 5px;
+        }
+
+        .author-info p {
+            color: var(--gray-600);
+            font-size: 0.85rem;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            padding: 100px 10%;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .cta-box {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--black-light);
+            border: 1px solid var(--gray-800);
+            padding: 80px;
+            position: relative;
+        }
+
+        .cta-box::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: 30%;
+            right: 30%;
+            height: 4px;
+            background: var(--gold);
+        }
+
+        .cta-box h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .cta-box h2 .gold {
+            color: var(--gold);
+        }
+
+        .cta-box p {
+            color: var(--gray-400);
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+        }
+
+        /* Footer */
+        footer {
+            padding: 60px 5%;
+            border-top: 1px solid var(--gray-800);
+            text-align: center;
+        }
+
+        footer p {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+        }
+
+        footer .gold {
+            color: var(--gold);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .product-card {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+            .product-card:nth-child(even) {
+                direction: ltr;
+            }
+            .testimonial-grid {
+                grid-template-columns: 1fr;
+            }
+            .comparison-table {
+                font-size: 0.9rem;
+            }
+            .comparison-table th,
+            .comparison-table td {
+                padding: 15px 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            .features-list {
+                grid-template-columns: 1fr;
+            }
+            .comparison-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+
+        /* Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.76, 0, 0.24, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="noise-overlay"></div>
+    <div class="grid-overlay"></div>
+
+    <nav>
+        <a href="index.html" class="nav-logo">
+            <div class="v-mark">V</div>
+            <span class="brand">VANTAGE<span>SUITES</span></span>
+        </a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="about.html">About</a>
+            <a href="products.html" class="active">Products</a>
+            <a href="contact.html">Contact</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-label">Our Products</div>
+        <h1>
+            Four Tools.<br>
+            <span class="gold">Infinite Possibilities.</span>
+        </h1>
+        <p>
+            Each product in the Vantage Suite is crafted to perfection, 
+            designed to solve specific problems with extraordinary precision.
+        </p>
+    </section>
+
+    <section class="products-section">
+        <!-- VantageStudy -->
+        <div class="product-card reveal">
+            <div class="product-visual">
+                <div class="product-icon-large">📚</div>
+            </div>
+            <div class="product-content">
+                <h2>VantageStudy</h2>
+                <div class="tagline">Study Smarter</div>
+                <p>
+                    The ultimate learning companion. AI-powered flashcards, intelligent note-taking, 
+                    and personalized study paths that adapt to how you learn best. From students to 
+                    lifelong learners, transform how you absorb knowledge.
+                </p>
+                <div class="features-list">
+                    <div class="feature-item">AI Tutor & Assistant</div>
+                    <div class="feature-item">Smart Flashcards</div>
+                    <div class="feature-item">Note Organization</div>
+                    <div class="feature-item">Progress Analytics</div>
+                    <div class="feature-item">Study Schedules</div>
+                    <div class="feature-item">Export Options</div>
+                </div>
+                <a href="https://vantagestudy.vantagesuites.workers.dev/" target="_blank" class="btn-launch">Launch App →</a>
+            </div>
+        </div>
+
+        <!-- VantageScript -->
+        <div class="product-card reveal">
+            <div class="product-visual">
+                <div class="product-icon-large">🎬</div>
+            </div>
+            <div class="product-content">
+                <h2>VantageScript</h2>
+                <div class="tagline">Create Effortlessly</div>
+                <p>
+                    Professional scriptwriting made intuitive. Auto-formatting for screenplays, 
+                    stage plays, and more. Real-time collaboration, revision tracking, and seamless 
+                    export to industry-standard formats.
+                </p>
+                <div class="features-list">
+                    <div class="feature-item">Auto Formatting</div>
+                    <div class="feature-item">Screenplay Templates</div>
+                    <div class="feature-item">Real-time Collab</div>
+                    <div class="feature-item">Export to PDF/Final Draft</div>
+                    <div class="feature-item">Revision Tracking</div>
+                    <div class="feature-item">Character Database</div>
+                </div>
+                <a href="https://vantagescript.vantagesuites.workers.dev/" target="_blank" class="btn-launch">Launch App →</a>
+            </div>
+        </div>
+
+        <!-- VantageCode -->
+        <div class="product-card reveal">
+            <div class="product-visual">
+                <div class="product-icon-large">💻</div>
+            </div>
+            <div class="product-content">
+                <h2>VantageCode</h2>
+                <div class="tagline">Code Masterfully</div>
+                <p>
+                    Learn to code from zero to mastery. Interactive lessons, real-world projects, 
+                    and a supportive community. Whether you're starting out or leveling up, 
+                    structured paths guide your developer journey.
+                </p>
+                <div class="features-list">
+                    <div class="feature-item">Interactive Lessons</div>
+                    <div class="feature-item">Real Projects</div>
+                    <div class="feature-item">Community Forums</div>
+                    <div class="feature-item">Code Playground</div>
+                    <div class="feature-item">Certification</div>
+                    <div class="feature-item">Job Board</div>
+                </div>
+                <a href="https://vantagecode.vantagesuites.workers.dev/" target="_blank" class="btn-launch">Launch App →</a>
+            </div>
+        </div>
+
+        <!-- VantageFlex -->
+        <div class="product-card reveal">
+            <div class="product-visual">
+                <div class="product-icon-large">💪</div>
+            </div>
+            <div class="product-content">
+                <h2>VantageFlex</h2>
+                <div class="tagline">Train Intelligently</div>
+                <p>
+                    AI-powered workout builder that evolves with you. Tell us your equipment and goals, 
+                    get personalized routines. Track progress, adjust intensity, and achieve results 
+                    with intelligent training programs.
+                </p>
+                <div class="features-list">
+                    <div class="feature-item">AI Workout Builder</div>
+                    <div class="feature-item">Equipment Input</div>
+                    <div class="feature-item">Progress Tracking</div>
+                    <div class="feature-item">Nutrition Guides</div>
+                    <div class="feature-item">Video Tutorials</div>
+                    <div class="feature-item">Community Challenges</div>
+                </div>
+                <a href="https://vantageflex.vantagesuites.workers.dev/" target="_blank" class="btn-launch">Launch App →</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="comparison-section">
+        <h2 class="reveal">Feature <span class="gold">Comparison</span></h2>
+        <table class="comparison-table reveal">
+            <thead>
+                <tr>
+                    <th>Feature</th>
+                    <th>VantageStudy</th>
+                    <th>VantageScript</th>
+                    <th>VantageCode</th>
+                    <th>VantageFlex</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>AI-Powered</td>
+                    <td class="check">✓</td>
+                    <td class="check">✓</td>
+                    <td class="check">✓</td>
+                    <td class="check">✓</td>
+                </tr>
+                <tr>
+                    <td>Cloud Sync</td>
+                    <td class="check">✓</td>
+                    <td class="check">✓</td>
+                    <td class="check">✓</td>
+                    <td class="check">✓</td>
+                </tr>
+                <tr>
+                    <td>Collaboration</td>
+                    <td>Coming Soon</td>
+                    <td class="check">✓</td>
+                    <td class="check">✓</td>
+                    <td>Coming Soon</td>
+                </tr>
+                <tr>
+                    <td>Mobile App</td>
+                    <td class="check">✓</td>
+                    <td class="check">✓</td>
+                    <td class="check">✓</td>
+                    <td class="check">✓</td>
+                </tr>
+                <tr>
+                    <td>Export Options</td>
+                    <td class="check">✓</td>
+                    <td class="check">✓</td>
+                    <td class="check">✓</td>
+                    <td class="check">✓</td>
+                </tr>
+                <tr>
+                    <td>24/7 Support</td>
+                    <td class="check">✓</td>
+                    <td class="check">✓</td>
+                    <td class="check">✓</td>
+                    <td class="check">✓</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="testimonials-section">
+        <h2 class="reveal">What Users <span class="gold">Say</span></h2>
+        <div class="testimonial-grid">
+            <div class="testimonial-card reveal">
+                <p class="testimonial-text">
+                    VantageStudy completely transformed how I prepare for exams. The AI tutor feels like having a personal study buddy available 24/7.
+                </p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">👨‍🎓</div>
+                    <div class="author-info">
+                        <h4>Alex Chen</h4>
+                        <p>Computer Science Student</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card reveal">
+                <p class="testimonial-text">
+                    As a screenwriter, VantageScript saves me hours of formatting. The collaboration features make working with my team seamless.
+                </p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">👩‍💼</div>
+                    <div class="author-info">
+                        <h4>Sarah Martinez</h4>
+                        <p>Professional Writer</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card reveal">
+                <p class="testimonial-text">
+                    VantageFlex adapted to my home gym setup perfectly. I've seen better results in 3 months than I did in a year of random workouts.
+                </p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">💪</div>
+                    <div class="author-info">
+                        <h4>Mike Johnson</h4>
+                        <p>Fitness Enthusiast</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <div class="cta-box reveal">
+            <h2>Ready to <span class="gold">Experience</span> Vantage?</h2>
+            <p>Join 50,000+ users who've elevated their digital workflow.</p>
+            <a href="index.html#showcase" class="btn-launch">Explore All Products →</a>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 <span class="gold">Vantage Suites</span>. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Reveal Animations
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('active');
+                    }, index * 100);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+    </script>
+</body>
+</html>
